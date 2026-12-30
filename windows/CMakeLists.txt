@@ -57,6 +57,17 @@ add_subdirectory("runner")
 # them to the application.
 include(flutter/generated_plugins.cmake)
 
+# Temporary workaround for flutter/flutter#197109 (Visual Studio 2026 / MSVC 14.51+):
+# local_auth_windows (1.0.11 and latest 2.0.2) still passes /await, which triggers
+# error C2338 (STL1011) on <experimental/coroutine>.
+# Remove this block once an updated local_auth_windows using standard C++20
+# coroutines is published and adopted.
+if(TARGET local_auth_windows_plugin)
+  target_compile_definitions(local_auth_windows_plugin PRIVATE
+    _SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS
+  )
+endif()
+
 
 # === Installation ===
 # Support files are copied into place next to the executable, so that it can
